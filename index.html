@@ -1,0 +1,371 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Chase's Title Run</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  /* Layout: one centred column. Arena-dark ground, ring-rope stripes under the title,
+     a big gold points total with a belt-style progress bar, then task cards, then the match log. */
+  :root {
+    --bg: #0b0d15;
+    --panel: #141827;
+    --panel-2: #1c2236;
+    --line: #2b3452;
+    --fg: #f1efe8;
+    --muted: #9ba4c0;
+    --gold: #f4b81c;
+    --gold-soft: #ffdc79;
+    --gold-ink: #2a1c00;
+    --red: #e4372f;
+    --blue: #2f7cff;
+    --font-display: "Bebas Neue", Impact, "Arial Narrow Bold", sans-serif;
+    --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.45;
+    padding-block: 20px 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    min-height: 100%;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+  button:disabled { cursor: default; opacity: .4; }
+
+  header .kicker { font-family: var(--font-label); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; font-size: .85rem; color: var(--muted); }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 10vw, 4.4rem); line-height: .95; letter-spacing: .02em; margin: 4px 0 0; text-wrap: balance; }
+  .ropes { display: grid; gap: 3px; margin-top: 12px; }
+  .ropes i { display: block; height: 3px; border-radius: 2px; }
+  .ropes i:nth-child(1) { background: var(--red); }
+  .ropes i:nth-child(2) { background: var(--fg); }
+  .ropes i:nth-child(3) { background: var(--blue); }
+
+  .note { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; color: var(--muted); font-size: .95rem; }
+  .note[hidden] { display: none; }
+
+  .board { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .months { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .months .label { font-family: var(--font-label); font-weight: 700; font-size: 1.15rem; letter-spacing: .08em; text-transform: uppercase; text-align: center; flex: 1; min-width: 0; }
+  .months button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); font-size: 1.3rem; line-height: 1; }
+  .months button:not(:disabled):hover { border-color: var(--gold); }
+
+  .score { display: flex; align-items: baseline; justify-content: center; gap: 12px; }
+  .score .num { font-family: var(--font-display); font-size: clamp(5rem, 24vw, 8rem); line-height: .9; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .score .unit { font-family: var(--font-label); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .status { text-align: center; margin: 0; color: var(--fg); font-weight: 500; text-wrap: balance; }
+
+  .track { position: relative; height: 18px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+  .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #c88a06, var(--gold) 60%, var(--gold-soft)); transition: width .5s ease; }
+  .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--bg); }
+
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; }
+  .foot { margin: 0; text-align: center; color: var(--muted); font-size: .9rem; }
+  .foot a { color: var(--gold-soft); }
+  body.view-only .foot { display: none; }
+  .tier { border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 10px 8px; text-align: center; min-width: 0; }
+  .tier .pts { font-family: var(--font-label); font-weight: 600; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .tier .prize { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.05; margin-top: 2px; overflow-wrap: anywhere; }
+  .tier .where { font-size: .82rem; color: var(--muted); line-height: 1.25; }
+  .tier .state { margin-top: 6px; font-family: var(--font-label); font-weight: 700; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tier.won { border-color: var(--gold); background: linear-gradient(180deg, rgba(244,184,28,.16), rgba(244,184,28,.04)); }
+  .tier.won .prize, .tier.won .state { color: var(--gold); }
+
+  h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; letter-spacing: .04em; margin: 0 0 4px; }
+  .hint { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+  .tasks-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+  .task { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .task h3 { margin: 0; font-family: var(--font-label); font-weight: 700; font-size: 1.15rem; letter-spacing: .04em; text-transform: uppercase; }
+  .scores { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .scores button { min-height: 48px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); font-family: var(--font-display); font-size: 1.6rem; line-height: 1; transition: transform .08s ease, border-color .15s ease; }
+  .scores button:not(:disabled):hover { border-color: var(--gold); }
+  .scores button:not(:disabled):active { transform: scale(.95); }
+  .scores button.top { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+
+  .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .entry { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 8px 8px 8px; }
+  .entry .badge { font-family: var(--font-display); font-size: 1.7rem; line-height: 1; color: var(--gold); text-align: center; background: var(--panel-2); border-radius: 6px; padding: 8px 0; font-variant-numeric: tabular-nums; }
+  .entry .what { min-width: 0; }
+  .entry .what b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .entry .what span { color: var(--muted); font-size: .88rem; }
+  .entry .remove { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: .9rem; }
+  .entry .remove.confirm { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+  .empty { border: 1px dashed var(--line); border-radius: 10px; padding: 22px 16px; text-align: center; color: var(--muted); }
+
+  .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; pointer-events: none; background: var(--gold); color: var(--gold-ink); font-family: var(--font-label); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 12px 18px; border-radius: 8px; max-width: calc(100% - 32px); text-align: center; transition: opacity .2s ease, transform .2s ease; z-index: 20; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 380px) {
+    .tier .prize { font-size: 1.45rem; }
+    .entry { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fill, .toast, .scores button { transition: none; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">Monthly championship points</div>
+    <h1>Chase's Title Run</h1>
+    <div class="ropes" aria-hidden="true"><i></i><i></i><i></i></div>
+  </header>
+
+  <div id="note" class="note" hidden></div>
+
+  <section class="board" aria-label="Points this month">
+    <div class="months">
+      <button id="prev" type="button" aria-label="Previous month">&#8249;</button>
+      <div id="monthLabel" class="label"></div>
+      <button id="next" type="button" aria-label="Next month">&#8250;</button>
+    </div>
+    <div class="score"><span id="total" class="num">0</span><span class="unit">points</span></div>
+    <p id="status" class="status"></p>
+    <div class="track" aria-hidden="true"><div id="fill" class="fill"></div></div>
+    <div id="tiers" class="tiers"></div>
+  </section>
+
+  <section id="tasks">
+    <h2>Score a task</h2>
+    <p class="hint">Tap a number to add those points. 5 is the most for any task.</p>
+    <div id="tasksList" class="tasks-list"></div>
+  </section>
+
+  <section>
+    <h2>Match log</h2>
+    <div id="log"></div>
+  </section>
+
+  <p class="foot" id="foot"><a href="#chase">Open Chase's view</a> (shows his points only, with no way to add any)</p>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var TASKS = [
+    { id: 'leave', name: 'Ready to leave on time' },
+    { id: 'screen', name: 'Ends screen time when asked' },
+    { id: 'healthy', name: 'Eats a healthy option' },
+    { id: 'homework', name: 'Completes all homework' },
+    { id: 'chores', name: 'Chores around the house' },
+    { id: 'bathroom', name: 'Tidies his bathroom' }
+  ];
+  var TIERS = [
+    { pts: 50, prize: '£1', where: 'on Rooster card', label: '£1 on his Rooster card' },
+    { pts: 100, prize: '£3', where: 'on Rooster card', label: '£3 on his Rooster card' },
+    { pts: 155, prize: "McDonald's", where: 'treat', label: "a McDonald's" },
+    { pts: 200, prize: '2 hrs', where: 'wrestling on the TV', label: '2 hours of wrestling on the TV' }
+  ];
+  var MAXPTS = TIERS[TIERS.length - 1].pts;
+
+  function $(id) { return document.getElementById(id); }
+  var db = null, entries = [], loaded = false, canWrite = true;
+  var pendingRemove = null, removeTimer = null, toastTimer = null, loadTimer = null;
+
+  function monthKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function nowKey() { return monthKey(new Date()); }
+  function parts(key) { var p = key.split('-'); return [Number(p[0]), Number(p[1])]; }
+  function monthLabel(key) { var p = parts(key); return new Date(p[0], p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+  function shiftMonth(key, delta) { var p = parts(key); return monthKey(new Date(p[0], p[1] - 1 + delta, 1)); }
+  var viewMonth = nowKey();
+  var viewOnly = location.hash === '#chase';
+  document.body.classList.toggle('view-only', viewOnly);
+  window.addEventListener('hashchange', function () {
+    viewOnly = location.hash === '#chase';
+    document.body.classList.toggle('view-only', viewOnly);
+    pendingRemove = null;
+    render();
+  });
+
+  function showNote(text) {
+    var n = $('note');
+    if (!text) { n.hidden = true; n.textContent = ''; return; }
+    n.textContent = text; n.hidden = false;
+  }
+  function toast(text) {
+    var t = $('toast');
+    t.textContent = text; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  // Build the static pieces once.
+  TIERS.forEach(function (t, i) {
+    var el = document.createElement('div');
+    el.className = 'tier'; el.id = 'tier' + i;
+    var a = document.createElement('div'); a.className = 'pts'; a.textContent = t.pts + ' pts';
+    var b = document.createElement('div'); b.className = 'prize'; b.textContent = t.prize;
+    var c = document.createElement('div'); c.className = 'where'; c.textContent = t.where;
+    var d = document.createElement('div'); d.className = 'state'; d.id = 'tierState' + i;
+    el.append(a, b, c, d);
+    $('tiers').appendChild(el);
+    var tick = document.createElement('div');
+    if (i < TIERS.length - 1) {
+      tick.className = 'tick'; tick.style.left = (t.pts / MAXPTS * 100) + '%';
+      document.querySelector('.track').appendChild(tick);
+    }
+  });
+
+  TASKS.forEach(function (t) {
+    var card = document.createElement('div'); card.className = 'task';
+    var h = document.createElement('h3'); h.textContent = t.name;
+    var row = document.createElement('div'); row.className = 'scores';
+    row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Points for ' + t.name);
+    for (var p = 1; p <= 5; p++) {
+      (function (p) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = String(p);
+        b.setAttribute('aria-label', p + ' points for ' + t.name);
+        if (p === 5) b.className = 'top';
+        b.addEventListener('click', function () { award(t, p); });
+        row.appendChild(b);
+      })(p);
+    }
+    card.append(h, row);
+    $('tasksList').appendChild(card);
+  });
+
+  function earliestKey() {
+    var min = nowKey();
+    entries.forEach(function (e) { if (e.month && e.month < min) min = e.month; });
+    return min;
+  }
+
+  function updateAccess() {
+    var disabled = !db || !canWrite;
+    document.querySelectorAll('.scores button').forEach(function (b) { b.disabled = disabled; });
+    if (!db) showNote(viewOnly ? 'Sign in to Claude to see your points.' : 'Points save from the shared page when you are signed in. Open the link from Claude to add or see them.');
+    else if (!canWrite && !viewOnly) showNote('You can see the points here but need Contributor access to add them. Ask the person who shared this page.');
+  }
+
+  function renderLog(list) {
+    var box = $('log');
+    box.textContent = '';
+    if (!loaded) {
+      var l = document.createElement('div'); l.className = 'empty'; l.textContent = 'Loading the match log…';
+      box.appendChild(l); return;
+    }
+    if (!list.length) {
+      var e = document.createElement('div'); e.className = 'empty';
+      e.textContent = viewMonth === nowKey()
+        ? 'Nothing on the board yet this month. Tap a score under a task to log the first points.'
+        : 'No points were logged in this month.';
+      box.appendChild(e); return;
+    }
+    var ul = document.createElement('ul'); ul.className = 'log';
+    list.forEach(function (en) {
+      var li = document.createElement('li'); li.className = 'entry';
+      var badge = document.createElement('div'); badge.className = 'badge'; badge.textContent = '+' + en.points;
+      var what = document.createElement('div'); what.className = 'what';
+      var name = document.createElement('b'); name.textContent = en.taskName || 'Task';
+      var when = document.createElement('span');
+      when.textContent = new Date(en.ts).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      what.append(name, when);
+      if (viewOnly) { li.append(badge, what); ul.appendChild(li); return; }
+      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'remove';
+      var confirming = pendingRemove === en.id;
+      rm.textContent = confirming ? 'Sure?' : 'Remove';
+      if (confirming) rm.classList.add('confirm');
+      rm.setAttribute('aria-label', (confirming ? 'Confirm removing ' : 'Remove ') + en.points + ' points for ' + (en.taskName || 'task'));
+      rm.disabled = !db || !canWrite;
+      rm.addEventListener('click', function () { removeEntry(en); });
+      li.append(badge, what, rm);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+
+  function render() {
+    var isCur = viewMonth === nowKey();
+    var list = entries.filter(function (e) { return e.month === viewMonth; });
+    var total = list.reduce(function (s, e) { return s + (Number(e.points) || 0); }, 0);
+
+    $('monthLabel').textContent = monthLabel(viewMonth);
+    $('prev').disabled = viewMonth <= earliestKey();
+    $('next').disabled = isCur;
+    $('total').textContent = String(total);
+    $('fill').style.width = (Math.min(total, MAXPTS) / MAXPTS * 100) + '%';
+
+    TIERS.forEach(function (t, i) {
+      var won = total >= t.pts;
+      $('tier' + i).classList.toggle('won', won);
+      $('tierState' + i).textContent = won ? 'Unlocked' : (t.pts - total) + ' to go';
+    });
+
+    var next = TIERS.filter(function (t) { return total < t.pts; })[0];
+    var top = TIERS.filter(function (t) { return total >= t.pts; }).pop();
+    var s;
+    if (isCur) {
+      s = next ? (next.pts - total) + ' more points to win ' + next.label + '.' : 'Every reward is unlocked this month. Keep stacking points.';
+    } else {
+      s = top ? 'Top reward that month: ' + top.label + '.' : 'No reward reached that month.';
+    }
+    $('status').textContent = s;
+
+    $('tasks').hidden = !isCur || viewOnly;
+    updateAccess();
+    renderLog(list.slice().sort(function (a, b) { return b.ts - a.ts; }));
+  }
+
+  async function award(t, p) {
+    if (!db || !canWrite) return;
+    try {
+      await db.collection('entries').add({ task: t.id, taskName: t.name, points: p, ts: Date.now(), month: nowKey() });
+      toast('Ding ding! +' + p + ' ' + t.name);
+    } catch (err) {
+      if (err && err.code === 'invalid_argument') { canWrite = false; render(); }
+      else toast("Couldn't save that. Try again.");
+    }
+  }
+
+  function removeEntry(en) {
+    if (!db || !canWrite) return;
+    if (pendingRemove !== en.id) {
+      pendingRemove = en.id;
+      clearTimeout(removeTimer);
+      removeTimer = setTimeout(function () { pendingRemove = null; render(); }, 3000);
+      render(); return;
+    }
+    pendingRemove = null; clearTimeout(removeTimer);
+    db.doc('entries/' + en.id).delete().then(function () { toast('Entry removed'); })
+      .catch(function () { toast("Couldn't remove that entry."); });
+  }
+
+  $('prev').addEventListener('click', function () { viewMonth = shiftMonth(viewMonth, -1); pendingRemove = null; render(); });
+  $('next').addEventListener('click', function () { viewMonth = shiftMonth(viewMonth, 1); pendingRemove = null; render(); });
+
+  render();
+
+  if (window.claude && window.claude.use) {
+    window.claude.use('db').then(function (d) {
+      db = d;
+      if (!d) { loaded = true; render(); return; }
+      loadTimer = setTimeout(function () { showNote("Can't reach the saved points yet. What you see may be out of date."); }, 10000);
+      d.collection('entries').orderBy('ts', 'desc').limit(1000).onSnapshot(function (snap) {
+        entries = snap.docs.map(function (doc) { var x = doc.data() || {}; x.id = doc.id; return x; });
+        loaded = true;
+        if (!snap.metadata.fromCache) { clearTimeout(loadTimer); if (canWrite) showNote(''); }
+        render();
+      }, function (err) {
+        clearTimeout(loadTimer); loaded = true;
+        showNote('The points could not be loaded right now. Reopen the page to try again.');
+        render();
+      });
+      render();
+    }).catch(function () { loaded = true; render(); });
+  } else {
+    loaded = true; render();
+  }
+})();
+</script>
+
+</body></html>
